@@ -89,6 +89,28 @@ def test_empty_input():
     assert smart_format("   ") == ""
 
 
+def test_doubled_punctuation_deduped():
+    # whisper often adds its own punctuation around spoken punctuation words
+    out = smart_format("add punctuation period. Question mark.", auto_period=False)
+    assert out == "Add punctuation.?"
+
+
+def test_whisper_merged_email():
+    # whisper sometimes merges the domain: "jasper at example.com"
+    out = format_email_phones("my email is jasper at example.com")
+    assert out == "my email is jasper@example.com"
+
+
+def test_ellipsis_from_dot_dot_dot():
+    out = smart_format("dot dot dot", auto_period=False)
+    assert out == "…"
+
+
+def test_deduped_exclamation_and_question():
+    assert smart_format("wow exclamation point!") == "Wow!"
+    assert smart_format("really question mark?") == "Really?"
+
+
 # --------------------------------------------------------------------------- #
 # Command parsing
 # --------------------------------------------------------------------------- #

@@ -1,37 +1,59 @@
-# 🎙️ Whisper Free
+<p align="center">
+  <img src="docs/screenshots/01-idle.png" alt="Whisper Free — dark control panel" width="460"/>
+</p>
 
-A **local, private Wispr Flow-style voice dictation app**. Hold a hotkey, speak, release — your words are transcribed **on your own machine** by [faster-whisper](https://github.com/SYSTRAN/faster-whisper), smartly formatted, copied to the clipboard and pasted into whatever app has focus.
+<h1 align="center">🎙️ Whisper Free</h1>
 
-> **Privacy first:** 100% offline. No cloud, no account, no audio ever leaves your computer.
+<p align="center">
+  <b>Local, private, Wispr-Flow-style voice dictation.</b><br/>
+  Hold a hotkey · speak · release — your words are transcribed <b>on your own machine</b>,
+  smartly formatted, copied to the clipboard and pasted into the focused app.
+</p>
 
-![platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
-![license](https://img.shields.io/badge/license-MIT-blue)
+<p align="center">
+  <a href="https://github.com/jasperan/whisperfree/releases"><img src="https://img.shields.io/badge/download-whisperfree.exe-7C5CFF?style=for-the-badge"/></a>
+  <a href="https://github.com/jasperan/whisperfree/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge"/></a>
+  <a href="https://github.com/jasperan/whisperfree/actions"><img src="https://img.shields.io/github/actions/workflow/status/jasperan/whisperfree/build-windows.yml?label=Windows%20build&style=for-the-badge"/></a>
+</p>
+
+<p align="center">
+  <b>100% offline.</b> No cloud, no account, no audio ever leaves your computer. 🔒
+</p>
 
 ---
 
-## What it does (the Wispr Flow feature set)
+## ✨ What it does
 
-| Feature | Whisper Free |
+| Feature | How |
 |---|---|
-| **Push-to-talk dictation** | Hold **Right Ctrl**, speak, release → text appears in the focused window |
+| **Push-to-talk** | Hold **Right Ctrl**, speak, release → text appears in the focused window |
 | **Toggle dictation** | Tap **Ctrl+Shift+Space** → keep talking; auto-stops after ~0.8 s of silence |
-| **Command mode** | Hold **Ctrl+Alt+Space**, say *"press enter"* / *"undo"* → action executes |
+| **Command mode** | Hold **Ctrl+Alt+Space**, say *"press enter"* / *"undo"* → the action executes |
 | **Spoken punctuation** | Say *"comma"*, *"period"*, *"question mark"*, *"new line"*… |
-| **Smart formatting** | Sentence capitalization, auto-period, `five five five` → `555-1234`, `jasper at example dot com` → `jasper@example.com` |
-| **Clipboard** | Every dictation is copied to the clipboard (auto-paste into the active window, or copy-only mode) |
+| **Smart formatting** | Auto-capitalization, auto-period, `five five five` → `555-1234`, `jasper at example dot com` → `jasper@example.com` |
+| **Clipboard + paste** | Every dictation lands on the clipboard and is pasted for you (or copy-only mode) |
+| **Live mic meter** | The status card shows a real-time level bar while you record |
 | **Cancel** | Press **Esc** during recording to discard |
 | **100+ languages** | Any Whisper language, or auto-detect |
 | **History** | Last 50 dictations in the UI, with copy buttons |
 
-## Quick start
+## 🖼️ States at a glance
+
+<p align="center">
+  <img src="docs/screenshots/states-strip.png" alt="Whisper Free states: idle, recording, transcribing, command, error" width="820"/>
+</p>
+
+*idle · recording (with live level meter) · transcribing · command mode · error*
+
+## 🚀 Quick start
 
 ### Option A — Windows executable (recommended)
 
 1. Grab **`whisperfree.exe`** from the [latest release](https://github.com/jasperan/whisperfree/releases) (or the *Build Windows Executable* [Actions artifact](https://github.com/jasperan/whisperfree/actions)).
-2. Run it. First dictation downloads the model (~460 MB for `small`, cached locally).
+2. Run it. The first dictation downloads the Whisper model (~460 MB for `small`) and caches it locally.
 3. Hold **Right Ctrl**, speak, release. Done.
 
-### Option B — Run from source (any OS)
+### Option B — Run from source (Windows / Linux / macOS)
 
 ```bash
 git clone https://github.com/jasperan/whisperfree.git
@@ -40,13 +62,13 @@ python -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-python run.py                        # GUI (falls back to CLI without a display)
+python run.py                        # dark GUI (auto-falls back to CLI without a display)
 python run.py --cli                  # terminal mode
 python run.py --file speech.wav      # one-shot transcription of any audio file
 ```
 
-> Linux note: `sudo apt install libportaudio2` is needed for mic capture.
-> macOS note: grant Microphone permission in System Settings.
+> **Linux note:** `sudo apt install libportaudio2` is needed for mic capture.
+> **macOS note:** grant Microphone permission in System Settings.
 
 ### Build the Windows executable yourself
 
@@ -54,109 +76,44 @@ python run.py --file speech.wav      # one-shot transcription of any audio file
 build.bat          :: produces dist\whisperfree.exe
 ```
 
-or let CI do it — push a tag `v0.1.0` and the workflow attaches `whisperfree.exe` to a GitHub Release.
+or let CI do it — push a tag (`git tag v0.1.0 && git push origin v0.1.0`) and the workflow attaches `whisperfree.exe` to a GitHub Release.
 
-## Hotkeys (all configurable)
+## 📖 Documentation
 
-| Action | Default | Notes |
-|---|---|---|
-| Dictate (hold) | `Right Ctrl` | release to transcribe & paste |
-| Toggle dictation | `Ctrl+Shift+Space` | VAD auto-stop; tap again to stop |
-| Command mode (hold) | `Ctrl+Alt+Space` | speak a command, release |
-| Cancel | `Esc` | during recording |
+- **[Usage guide](docs/USAGE.md)** — hotkeys, command mode, spoken punctuation, configuration reference, troubleshooting
+- **[Development](docs/DEVELOPMENT.md)** — architecture, testing, packaging, CI
 
-## Command mode
+## 🧰 Tech stack
 
-Hold the command hotkey and say:
+| Layer | Choice |
+|---|---|
+| Transcription | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (CTranslate2, on-device) |
+| Voice-activity detection | Silero VAD bundled with faster-whisper (toggle-mode auto-stop) |
+| Audio capture | sounddevice / PortAudio, 16 kHz mono float32 |
+| UI | [customtkinter](https://github.com/TomSchimansky/CustomTkinter) dark theme (`#16161A` + `#7C5CFF`) |
+| Hotkeys & input injection | pynput |
+| Clipboard | pyperclip (+ tkinter fallback) |
+| Packaging | PyInstaller onefile + GitHub Actions (Windows) |
 
-`press enter` · `press tab` · `press escape` · `press backspace` · `press delete` · `press up/down/left/right` · `undo` · `redo` · `copy` · `paste` · `select all` · `delete that` · `new line` · `new paragraph` · `save` · `search`
+## 🧪 Quality
 
-## Spoken punctuation
+- **45 unit tests** — punctuation, formatting, commands, config, VAD, UI meter, app pipeline
+- End-to-end transcription verified on real audio (piper-TTS fixtures) with `tiny`/`base`/`small` models
+- CUDA detection with automatic CPU fallback when the GPU runtime is broken
+- CI builds and smoke-tests the Windows exe on every tag
 
-`comma` `period` `question mark` `exclamation point` `colon` `semicolon` `new line` `new paragraph` `open/close quote` `open/close paren` `dash` `hyphen` `underscore` `at sign` `percent sign` `dollar sign` `hash` `asterisk` `slash` `backslash` `apostrophe` `equals` `plus sign` `minus sign`
-
-## Configuration
-
-Settings live in `~/.whisperfree/config.json` (editable from the UI):
-
-```jsonc
-{
-  "model_size": "small",        // tiny | base | small | medium | large-v3
-  "language": "auto",           // or "en", "es", "de", "ja", …
-  "device": "auto",             // auto | cpu | cuda (falls back to CPU)
-  "compute_type": "int8",       // int8 (CPU) | float16 (GPU)
-  "auto_paste": true,           // paste into the focused window
-  "copy_only": false,           // clipboard only, no paste
-  "smart_punctuation": true,    // spoken punctuation + capitalization
-  "auto_period": true,          // append "." when missing
-  "ptt_key": "ctrl_r",          // hold to dictate
-  "toggle_key": "ctrl+shift+space",
-  "command_key": "ctrl+alt+space",
-  "silence_after_ms": 800,      // toggle-mode endpoint
-  "history_size": 50
-}
-```
-
-Override at runtime: `python run.py --model base --language en --device cpu`
-
-## How it works
-
-```
-[mic] --sounddevice--> [16 kHz mono float32]
-        ├─ PTT: record while hotkey held
-        └─ toggle: Silero VAD endpointing (bundled with faster-whisper)
-                          │
-                          ▼
-[faster-whisper (CTranslate2)]  ──▶  raw text
-                          │
-                          ▼
-[smart formatting]  punctuation words → symbols · digits · emails · phones
-                          │
-                          ▼
-[clipboard + paste]  pyperclip copy → pynput Ctrl+V into focused window
-```
-
-Threads: keyboard listener (pynput) · audio capture · transcription worker · action worker. The model downloads once from Hugging Face and caches locally.
-
-## Development
-
-```bash
-pip install -r requirements-dev.txt
-python -m pytest tests -q          # 37 unit tests (fast, no audio needed)
-python run.py --file testdata/dictation1.wav   # e2e transcription test
-```
-
-Project layout:
-
-```
-whisperfree/
-├── whisperfree/
-│   ├── app.py          # state machine, hotkeys, pipeline
-│   ├── audio.py        # capture, PTT, VAD endpointing
-│   ├── transcriber.py  # lazy faster-whisper wrapper
-│   ├── postprocess.py  # punctuation / formatting / commands
-│   ├── actions.py      # clipboard + keyboard simulation
-│   ├── ui.py           # tkinter control panel
-│   ├── cli.py          # headless / one-shot mode
-│   └── config.py       # JSON settings
-├── tests/              # unit tests
-├── whisperfree.spec    # PyInstaller spec (onefile)
-├── build.bat           # Windows build script
-└── .github/workflows/build-windows.yml   # CI → whisperfree.exe
-```
-
-## Roadmap
+## 🗺️ Roadmap
 
 - [ ] Streaming (transcribe while speaking, like Flow)
 - [ ] "Backtrack" — spoken correction of the last utterance
-- [ ] Context awareness (detect focused app, adapt formatting)
-- [ ] Custom transform prompts (LLM polish, optional local LLM)
+- [ ] Context awareness (detect the focused app, adapt formatting)
+- [ ] Custom transform prompts (optional local LLM polish)
 - [ ] Auto-start on login
 
-## Disclaimer
+## ⚠️ Disclaimer
 
 Independent, unofficial project. Not affiliated with Wispr Flow. Wispr Flow is a trademark of Wispr AI, Inc. This project exists for users who want the same workflow with **full local privacy**.
 
-## License
+## 📄 License
 
 [MIT](LICENSE)

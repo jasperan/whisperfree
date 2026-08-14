@@ -11,12 +11,10 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
-import threading
 
 from . import APP_NAME, __version__
 from .audio import list_devices
 from .config import Config
-from .postprocess import smart_format
 
 
 def build_parser() -> argparse.ArgumentParser:

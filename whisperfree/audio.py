@@ -96,6 +96,7 @@ class AudioRecorder:
         self._chunk_lock = threading.Lock()
         self._recording = False
         self._toggle_stop = threading.Event()
+        self.last_level: float = 0.0  # RMS of the most recent audio chunk (UI meter)
 
     # ------------------------------------------------------------------ #
 
@@ -122,6 +123,7 @@ class AudioRecorder:
         chunk = np.asarray(indata, dtype=np.float32).reshape(-1)
         chunk = np.nan_to_num(chunk, copy=False)
         chunk = np.clip(chunk, -1.0, 1.0)
+        self.last_level = float(np.sqrt(np.mean(chunk**2) + 1e-12))
         with self._chunk_lock:
             self._chunks.append(chunk)
 
@@ -144,6 +146,7 @@ class AudioRecorder:
 
     def stop_ptt(self) -> np.ndarray:
         self._recording = False
+        self.last_level = 0.0
         return self._take_audio()
 
     # ------------------------------------------------------------------ #
@@ -193,11 +196,13 @@ class AudioRecorder:
         """Stop toggle dictation, returning any pending audio."""
         self._toggle_stop.set()
         self._recording = False
+        self.last_level = 0.0
         return self._take_audio()
 
     def cancel(self) -> None:
         """Drop any in-progress recording without delivering it."""
         self._recording = False
+        self.last_level = 0.0
         with self._chunk_lock:
             self._chunks.clear()
 

@@ -84,6 +84,11 @@ _EMAIL_PATTERN = re.compile(
     r"\b([a-z0-9._%+-]+)\s+at\s+([a-z0-9-]+)\s+dot\s+([a-z]{2,})\b",
     re.IGNORECASE,
 )
+# whisper sometimes merges the domain: "jasper at example.com" -> jasper@example.com
+_EMAIL_PATTERN2 = re.compile(
+    r"\b([a-z0-9._%+-]+)\s+at\s+([a-z0-9-]+)\.([a-z]{2,})\b",
+    re.IGNORECASE,
+)
 
 # consecutive digits -> light phone formatting
 _PHONE10 = re.compile(r"\b(\d{3})(\d{3})(\d{4})\b")
@@ -136,9 +141,12 @@ _PHONE7 = re.compile(r"\b(\d{3})(\d{4})\b")
 
 
 def format_emails(text: str) -> str:
-    """Format "x at y dot z" as an address. Must run BEFORE punctuation
-    substitution turns "dot" into "."""
-    return _EMAIL_PATTERN.sub(
+    """Format "x at y dot z" (or "x at y.z") as an address. Must run BEFORE
+    punctuation substitution turns "dot" into "."""
+    text = _EMAIL_PATTERN.sub(
+        lambda m: f"{m.group(1)}@{m.group(2)}.{m.group(3)}", text
+    )
+    return _EMAIL_PATTERN2.sub(
         lambda m: f"{m.group(1)}@{m.group(2)}.{m.group(3)}", text
     )
 
@@ -177,9 +185,20 @@ def capitalize_sentences(text: str) -> str:
     return text
 
 
+def _dedupe_punctuation(text: str) -> str:
+    """Collapse doubled punctuation (whisper often adds its own around
+    spoken punctuation words): '..' -> '.', '?.' -> '?', '!!' -> '!'."""
+    text = re.sub(r"\.{3,}", "…", text)   # ... (spoken "dot dot dot") -> ellipsis
+    text = re.sub(r"\.{2}", ".", text)    # exactly two dots -> one
+    text = re.sub(r"([!?])\.", r"\1", text)     # ?. or !. -> ? or !
+    text = re.sub(r"([!?])\1+", r"\1", text)    # !! -> !, ?? -> ?
+    text = re.sub(r"([,;:])\1+", r"\1", text)   # ,, -> ,
+    return text
+
+
 def smart_format(text: str, auto_period: bool = True) -> str:
     """Full pipeline: emails -> punctuation words -> spaces -> digits ->
-    phones -> sentence capitalization -> optional trailing period."""
+    phones -> dedupe punctuation -> capitalization -> optional period."""
     text = text.strip()
     if not text:
         return text
@@ -188,6 +207,7 @@ def smart_format(text: str, auto_period: bool = True) -> str:
     text = _normalize_spaces(text)
     text = words_to_digits(text)
     text = format_phones(text)
+    text = _dedupe_punctuation(text)
     text = capitalize_sentences(text)
     if auto_period and text and text[-1] not in ".!?…\n":
         text += "."

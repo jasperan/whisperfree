@@ -4,3 +4,4 @@ sounddevice>=0.5.0
 numpy>=1.26
 pynput>=1.7.6
 pyperclip>=1.9.0
+customtkinter>=5.2.0

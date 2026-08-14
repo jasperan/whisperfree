@@ -9,6 +9,10 @@ import os
 import faster_whisper
 
 _FW_ASSETS = os.path.join(os.path.dirname(faster_whisper.__file__), "assets")
+# our custom dark theme, located next to ui.py at runtime
+_THEME_DIR = os.path.join(
+    os.path.abspath(SPECPATH), "whisperfree", "assets"
+)
 
 block_cipher = None
 
@@ -16,7 +20,10 @@ a = Analysis(
     ["run.py"],
     pathex=[],
     binaries=[],
-    datas=[(_FW_ASSETS, "faster_whisper/assets")],
+    datas=[
+        (_FW_ASSETS, "faster_whisper/assets"),
+        (_THEME_DIR, "whisperfree/assets"),
+    ],
     hiddenimports=[
         # faster-whisper / ctranslate2 stack
         "faster_whisper",
@@ -35,6 +42,7 @@ a = Analysis(
         "pynput.mouse._xorg",
         "pyperclip",
         # UI
+        "customtkinter",
         "tkinter",
     ],
     hookspath=[],

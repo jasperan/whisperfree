@@ -8,8 +8,6 @@ the rest of the pipeline still works.
 from __future__ import annotations
 
 import logging
-import threading
-import time
 
 log = logging.getLogger(__name__)
 
