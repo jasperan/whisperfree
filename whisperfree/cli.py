@@ -100,9 +100,10 @@ def main(argv=None) -> int:
         return 0
 
     if args.file or args.command_file:
+        from .actions import ActionRunner
         from .app import WhisperFreeApp
 
-        app = WhisperFreeApp(cfg, runner=__import__("whisperfree.actions", fromlist=["ActionRunner"]).ActionRunner(cli_fallback=True))
+        app = WhisperFreeApp(cfg, runner=ActionRunner(cli_fallback=True))
         path = args.command_file or args.file
         mode = "command" if args.command_file else "dictation"
         try:
