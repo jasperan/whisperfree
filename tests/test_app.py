@@ -139,3 +139,131 @@ def test_error_path_records_history():
 def test_parse_command_roundtrip_known():
     assert parse_command("delete that") == "delete_last"
     assert parse_command("select all") == "select_all"
+
+
+# --------------------------------------------------------------------------- #
+# Hotkey state machine (no hardware)
+# --------------------------------------------------------------------------- #
+
+class FakeKey:
+    def __init__(self, name=None, char=None):
+        if name is not None:
+            self.name = name
+        if char is not None:
+            self.char = char
+
+
+class FakeRecorder:
+    def __init__(self):
+        self.calls = []
+        self.last_level = 0.0
+
+    def start_ptt(self):
+        self.calls.append("start_ptt")
+
+    def stop_ptt(self):
+        self.calls.append("stop_ptt")
+        return np.zeros(1600, dtype=np.float32)
+
+    def start_toggle(self, cb):
+        self.calls.append("start_toggle")
+        return None
+
+    def stop_toggle(self):
+        self.calls.append("stop_toggle")
+        return np.zeros(1600, dtype=np.float32)
+
+    def cancel(self):
+        self.calls.append("cancel")
+
+    def close(self):
+        self.calls.append("close")
+
+
+def test_hotkey_spec_matching():
+    from whisperfree.app import HotkeySpec
+
+    spec = HotkeySpec("ctrl+shift+space")
+    assert spec.matches({"ctrl", "shift", "space"})
+    assert not spec.matches({"ctrl", "space"})
+    assert not spec.matches(set())
+    assert HotkeySpec("ctrl_r").matches({"ctrl_r"})
+    assert HotkeySpec("ctrl_r").matches({"ctrl_r", "shift"})  # superset ok
+
+
+def test_key_normalization():
+    from whisperfree.app import _normalize_key_name
+
+    assert _normalize_key_name(FakeKey(name="ctrl_r")) == "ctrl_r"
+    assert _normalize_key_name(FakeKey(char="a")) == "a"
+
+
+def test_ptt_hold_flow():
+    app, _runner = _make_app()
+    rec = FakeRecorder()
+    app.recorder = rec
+
+    app._on_key_press(FakeKey(name="ctrl_r"))
+    assert app.state == "recording_ptt"
+    assert "start_ptt" in rec.calls
+
+    app._on_key_release(FakeKey(name="ctrl_r"))
+    assert "stop_ptt" in rec.calls
+    assert app._work_queue.qsize() == 1  # audio submitted for transcription
+
+
+def test_command_mode_flow():
+    app, _runner = _make_app()
+    rec = FakeRecorder()
+    app.recorder = rec
+
+    for key in ("ctrl", "alt", "space"):
+        app._on_key_press(FakeKey(name=key))
+    assert app.state == "command"
+    assert "start_ptt" in rec.calls
+
+    for key in ("space", "alt", "ctrl"):
+        app._on_key_release(FakeKey(name=key))
+
+
+def test_toggle_flow():
+    app, _runner = _make_app()
+    rec = FakeRecorder()
+    app.recorder = rec
+
+    for key in ("ctrl", "shift", "space"):
+        app._on_key_press(FakeKey(name=key))
+    assert app.state == "recording_toggle"
+    assert "start_toggle" in rec.calls
+    for key in ("space", "shift", "ctrl"):
+        app._on_key_release(FakeKey(name=key))
+
+    # tap again to stop
+    for key in ("ctrl", "shift", "space"):
+        app._on_key_press(FakeKey(name=key))
+    assert "stop_toggle" in rec.calls
+    for key in ("space", "shift", "ctrl"):
+        app._on_key_release(FakeKey(name=key))
+
+
+def test_cancel_recording():
+    app, _runner = _make_app()
+    rec = FakeRecorder()
+    app.recorder = rec
+    app._ptt_active = True
+    app.set_state("recording_ptt")
+
+    app.cancel_recording()
+    assert "cancel" in rec.calls
+    assert app.state == "idle"
+    assert app._ptt_active is False
+
+
+def test_ptt_keypress_ignored_while_recording():
+    app, _runner = _make_app()
+    rec = FakeRecorder()
+    app.recorder = rec
+
+    app._on_key_press(FakeKey(name="ctrl_r"))
+    app._on_key_press(FakeKey(name="ctrl_r"))  # repeat press is ignored
+    assert rec.calls.count("start_ptt") == 1

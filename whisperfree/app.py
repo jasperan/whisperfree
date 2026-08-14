@@ -173,7 +173,8 @@ class WhisperFreeApp:
         try:
             if command and not self._command_active:
                 self._begin_command()
-            elif toggle and not self._toggle_active and not self._command_active:
+            elif toggle and not self._command_active:
+                # _toggle() handles both start and stop (tap again to stop)
                 self._toggle()
             elif name == self.cfg.ptt_key and not self._command_active:
                 self._begin_ptt()
