@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv-build/
+venv/
+build/
+dist/
+*.egg-info/
+
+# Whisper Free runtime
+~/.whisperfree/
+
+# Test assets (generated, large)
+testdata/
+!testdata/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
