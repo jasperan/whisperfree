@@ -8,6 +8,8 @@ on:
 jobs:
   build-windows:
     runs-on: windows-latest
+    permissions:
+      contents: write        # attach the exe to GitHub Releases on tags
     steps:
       - uses: actions/checkout@v4
 
