@@ -2,7 +2,6 @@
 
 import json
 
-import pytest
 
 from whisperfree.config import Config
 
