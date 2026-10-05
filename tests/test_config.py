@@ -4,12 +4,12 @@ import json
 
 import pytest
 
-from whisperfree.config import Config
+from whisperfree.config import DEFAULT_MODEL, Config
 
 
 def test_defaults_sane():
     cfg = Config()
-    assert cfg.model_size == "small"
+    assert cfg.model_size == DEFAULT_MODEL == "parakeet-tdt-0.6b-v3"
     assert cfg.silence_after_ms >= 200
     assert cfg.history_size >= 5
 
@@ -33,7 +33,7 @@ def test_corrupt_config_falls_back_to_defaults(tmp_path, monkeypatch):
     monkeypatch.setenv("WHISPERFREE_CONFIG_DIR", str(tmp_path))
     tmp_path.joinpath("config.json").write_text("{not valid json!!")
     cfg = Config.load()
-    assert cfg.model_size == "small"
+    assert cfg.model_size == DEFAULT_MODEL
 
 
 def test_unknown_keys_ignored(tmp_path, monkeypatch):
@@ -55,3 +55,12 @@ def test_sanitize_clamps_values():
     assert cfg.silence_after_ms == 200
     assert cfg.history_size == 500
     assert cfg.vad_threshold == 0.9
+
+
+def test_unknown_saved_model_falls_back_but_legacy_id_survives(tmp_path, monkeypatch):
+    monkeypatch.setenv("WHISPERFREE_CONFIG_DIR", str(tmp_path))
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps({"model_size": "small"}))
+    assert Config.load().model_size == "small"
+    path.write_text(json.dumps({"model_size": "no-such-model"}))
+    assert Config.load().model_size == DEFAULT_MODEL

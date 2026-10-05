@@ -26,7 +26,7 @@ except Exception as exc:  # pragma: no cover
 import tkinter as tk
 
 from . import APP_NAME, __version__
-from .config import LANGUAGES, MODEL_SIZES, Config
+from .config import LANGUAGES, MODEL_IDS, Config
 
 log = logging.getLogger(__name__)
 
@@ -220,23 +220,23 @@ class ControlPanel:
             combo.grid(row=row, column=1, sticky="w", pady=3)
             return combo
 
-        self.model_combo = combo_row(0, "Model", MODEL_SIZES, "model_size", 84)
-        self.lang_combo = combo_row(0, "Lang", [c for c, _ in LANGUAGES], "language", 70)
-        self.device_combo = combo_row(1, "Device", ["auto", "cpu", "cuda"], "device", 70)
+        self.model_combo = combo_row(0, "Model", MODEL_IDS, "model_size", 170)
+        self.lang_combo = combo_row(1, "Lang", [c for c, _ in LANGUAGES], "language", 70)
+        self.device_combo = combo_row(2, "Device", ["auto", "cpu", "cuda"], "device", 70)
 
         self.paste_var = tk.BooleanVar(value=self.cfg.auto_paste and not self.cfg.copy_only)
         ctk.CTkCheckBox(
             grid, text="Auto-paste into focused window", variable=self.paste_var,
             command=self._on_setting_change, font=_font(10), checkbox_width=18,
             checkbox_height=18,
-        ).grid(row=2, column=0, columnspan=3, sticky="w", pady=3)
+        ).grid(row=3, column=0, columnspan=3, sticky="w", pady=3)
 
         self.smart_var = tk.BooleanVar(value=self.cfg.smart_punctuation)
         ctk.CTkCheckBox(
             grid, text='Smart punctuation  ("comma", "period"…)', variable=self.smart_var,
             command=self._on_setting_change, font=_font(10), checkbox_width=18,
             checkbox_height=18,
-        ).grid(row=3, column=0, columnspan=3, sticky="w", pady=3)
+        ).grid(row=4, column=0, columnspan=3, sticky="w", pady=3)
 
         # hotkeys
         ctk.CTkLabel(

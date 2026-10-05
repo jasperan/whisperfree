@@ -14,7 +14,7 @@ import sys
 
 from . import APP_NAME, __version__
 from .audio import list_devices
-from .config import Config
+from .config import MODEL_IDS, Config
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -25,8 +25,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--file", metavar="PATH", help="transcribe a media file and exit")
     p.add_argument("--command-file", metavar="PATH", help="treat the file as a spoken command")
     p.add_argument("--list-devices", action="store_true", help="list audio input devices")
-    p.add_argument("--model", choices=["tiny", "base", "small", "medium", "large-v3"])
-    p.add_argument("--language", default=None, help="whisper language code, or 'auto'")
+    p.add_argument("--model", choices=MODEL_IDS)
+    p.add_argument("--language", default=None, help="language code (e.g. en, de), or 'auto'")
     p.add_argument("--device", choices=["auto", "cpu", "cuda"])
     p.add_argument("--no-hotkeys", action="store_true", help="disable global hotkeys")
     p.add_argument("--verbose", action="store_true")
