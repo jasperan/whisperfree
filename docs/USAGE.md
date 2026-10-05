@@ -57,11 +57,11 @@ Settings live in `~/.whisperfree/config.json` (created on first run; the UI writ
 
 ```jsonc
 {
-  "model_size": "small",        // tiny | base | small | medium | large-v3
+  "model_size": "parakeet-tdt-0.6b-v3", // parakeet-tdt-0.6b-v3 | parakeet-tdt-0.6b-v2 | large-v3-turbo | distil-large-v3.5 | large-v3 | medium | small | base | tiny
   "language": "auto",           // or "en", "es", "de", "ja", "zh", …
   "device": "auto",             // auto | cpu | cuda  (falls back to CPU)
   "compute_type": "int8",       // int8 (CPU) | float16 (GPU)
-  "cpu_threads": 0,             // 0 = let faster-whisper decide
+  "cpu_threads": 0,             // 0 = let the engine decide
   "vad_threshold": 0.5,         // Silero VAD sensitivity (0..1)
   "min_speech_ms": 250,         // min speech before an utterance counts
   "silence_after_ms": 800,      // pause that ends toggle dictation
@@ -77,6 +77,16 @@ Settings live in `~/.whisperfree/config.json` (created on first run; the UI writ
   "sample_rate": 16000
 }
 ```
+
+### Choosing a model
+
+- **`parakeet-tdt-0.6b-v3`** (default): 25 European languages, auto-detect, fast on CPU. [Model card](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), runs via [onnx-asr](https://github.com/istupakov/onnx-asr).
+- **`parakeet-tdt-0.6b-v2`**: English only, best English accuracy. [Model card](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2).
+- **`large-v3-turbo`**: 99 languages; required for non-European languages such as ja, ko, zh, hi. [Model card](https://huggingface.co/openai/whisper-large-v3-turbo).
+- **`distil-large-v3.5`**: fast English-only Whisper. [Model card](https://huggingface.co/distil-whisper/distil-large-v3.5).
+- **`large-v3`, `medium`, `small`, `base`, `tiny`**: legacy Whisper sizes (slower or less accurate).
+
+Models are downloaded on first use into the Hugging Face cache (`~/.cache/huggingface`, or `$HF_HOME`). Your saved `model_size` keeps working across upgrades; unknown ids fall back to the default.
 
 Runtime overrides: `python run.py --model base --language en --device cpu`
 
@@ -99,9 +109,10 @@ python run.py --no-hotkeys          # disable global hotkeys (logs only)
 |---|---|
 | "Nothing heard" | Check the mic: `python run.py --list-devices`, then set `audio_device` in config |
 | PortAudio error | Windows: reinstall the exe (PortAudio is bundled). Linux: `sudo apt install libportaudio2` |
-| First dictation downloads slowly | That's the ~460 MB model; afterwards it's cached in `~/.cache/huggingface` |
+| First dictation downloads slowly | That's the model download (~640 MB for the default Parakeet v3); afterwards it's cached in the Hugging Face cache (`~/.cache/huggingface`) |
 | No speech detected in toggle mode | Lower `vad_threshold` (e.g. 0.3) or raise `silence_after_ms` |
-| Slow transcription | Use `--model base`/`tiny` or set `device: cuda` with a GPU |
+| Slow transcription | Use a Parakeet model, `--model base`/`tiny`, or set `device: cuda` with a GPU |
+| Error: language not supported by the selected model | Parakeet v3 covers 25 European languages (v2: English only). For ja, ko, zh, hi, … switch to `large-v3-turbo`: `model_size: "large-v3-turbo"` or `--model large-v3-turbo` |
 | CUDA errors | The app auto-falls back to CPU; force it with `device: "cpu"` |
 | Hotkeys don't work | Another app may own the combo — change it in Settings |
 | Corrupt config | Delete `~/.whisperfree/config.json` — defaults are restored |

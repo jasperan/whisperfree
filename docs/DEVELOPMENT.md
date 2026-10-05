@@ -5,10 +5,10 @@
 ```
 [mic] --sounddevice--> [16 kHz mono float32]
         ├─ PTT: record while hotkey held
-        └─ toggle: Silero VAD endpointing (bundled with faster-whisper)
+        └─ toggle: Silero VAD endpointing
                           │
                           ▼
-[faster-whisper (CTranslate2)]  ──▶  raw text
+[engine: onnx-asr (Parakeet) | faster-whisper (Whisper)]  ──▶  raw text
                           │
                           ▼
 [smart formatting]  emails → punctuation words → spaces → digits → phones
@@ -34,12 +34,16 @@ Communication is a small `queue.Queue` of `(kind, payload)` events drained by th
 |---|---|
 | `whisperfree/app.py` | state machine (`idle → recording → transcribing`), hotkey dispatch, pipeline |
 | `whisperfree/audio.py` | `AudioRecorder` (PTT/toggle), `SpeechDetector` (Silero + energy fallback), `last_level` RMS for the UI meter |
-| `whisperfree/transcriber.py` | lazy faster-whisper wrapper; CUDA probe with automatic CPU fallback |
+| `whisperfree/transcriber.py` | lazy ASR wrapper; dispatches by `ModelSpec.engine` to faster-whisper (CTranslate2) or onnx-asr (ONNX Runtime, Parakeet; Silero VAD segments long audio); CUDA probe with CPU fallback; rejects languages the model doesn't support |
 | `whisperfree/postprocess.py` | punctuation map, number/email/phone formatting, command parsing |
 | `whisperfree/actions.py` | `ActionRunner`: clipboard + pynput keyboard simulation |
 | `whisperfree/ui.py` | customtkinter `ControlPanel`, dark theme (`whisperfree/assets/theme.json`) |
 | `whisperfree/cli.py` | argparse entry point; GUI ↔ CLI fallback |
-| `whisperfree/config.py` | `Config` dataclass, JSON persistence in `~/.whisperfree` |
+| `whisperfree/config.py` | `Config` dataclass, JSON persistence in `~/.whisperfree`; `MODELS` registry of `ModelSpec` entries (`MODEL_IDS`, `DEFAULT_MODEL`) |
+
+### Adding a model
+
+Add one `ModelSpec` entry to `MODELS` in `whisperfree/config.py` (`id`, `engine` = `"whisper"` or `"parakeet"`, `repo` = name passed to the engine loader, `languages` = frozenset or `None` for all Whisper languages, `download_mb`, `summary`). The CLI `--model` choices, UI dropdown and `sanitize()` all derive from the registry. Engines: [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [onnx-asr](https://github.com/istupakov/onnx-asr).
 
 ## Testing
 
@@ -82,7 +86,7 @@ build.bat
 ```
 
 The `whisperfree.spec` bundles:
-- faster-whisper's Silero VAD assets (`faster_whisper/assets`)
+- faster-whisper's Silero VAD assets (`faster_whisper/assets`) and onnx-asr's data files
 - the custom theme (`whisperfree/assets/theme.json` → `_MEIPASS/whisperfree/assets`)
 - hidden imports for ctranslate2/onnxruntime/pynput platform backends/customtkinter
 
