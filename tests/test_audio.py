@@ -1,7 +1,6 @@
 """VAD and audio logic tests (synthetic audio, no hardware needed)."""
 
 import numpy as np
-import pytest
 
 from whisperfree.audio import SpeechDetector
 from whisperfree.config import Config
