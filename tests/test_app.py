@@ -267,3 +267,14 @@ def test_ptt_keypress_ignored_while_recording():
     app._on_key_press(FakeKey(name="ctrl_r"))
     app._on_key_press(FakeKey(name="ctrl_r"))  # repeat press is ignored
     assert rec.calls.count("start_ptt") == 1
+
+
+def test_dictation_that_sounds_like_a_command_is_pasted_not_executed():
+    # Only command mode may reach keystroke simulation; spoken "press enter"
+    # in dictation mode is text, whatever the transcriber heard.
+    app, runner = _make_app()
+    app.transcriber.text = "press enter"
+    app._transcribe_job(np.ones(16000, dtype=np.float32), "dictation")
+    assert runner.commands == []
+    assert runner.copied == ["Press enter."]
+    assert runner.pasted == 1
