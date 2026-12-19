@@ -3,7 +3,7 @@
 
 import os
 
-import os
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 # faster-whisper loads its Silero VAD model from package assets at runtime
 import faster_whisper
@@ -23,7 +23,9 @@ a = Analysis(
     datas=[
         (_FW_ASSETS, "faster_whisper/assets"),
         (_THEME_DIR, "whisperfree/assets"),
-    ],
+    ]
+    # onnx-asr ships its mel/resampler preprocessor .onnx graphs as package data
+    + collect_data_files("onnx_asr"),
     hiddenimports=[
         # faster-whisper / ctranslate2 stack
         "faster_whisper",
@@ -32,6 +34,9 @@ a = Analysis(
         "tokenizers",
         "onnxruntime",
         "av",
+        # Parakeet stack (onnx-asr + Hugging Face model download)
+        *collect_submodules("onnx_asr"),
+        "huggingface_hub",
         # audio
         "sounddevice",
         "_sounddevice_data",

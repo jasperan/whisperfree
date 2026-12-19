@@ -34,8 +34,21 @@
 | **Clipboard + paste** | Every dictation lands on the clipboard and is pasted for you (or copy-only mode) |
 | **Live mic meter** | The status card shows a real-time level bar while you record |
 | **Cancel** | Press **Esc** during recording to discard |
-| **100+ languages** | Any Whisper language, or auto-detect |
+| **Best-in-class ASR** | NVIDIA Parakeet TDT 0.6B v3 by default (25 European languages, auto-detect), Parakeet v2 for English, Whisper large-v3-turbo for 99 languages |
+| **Multilingual** | 25 European languages with auto-detect (Parakeet), or 99 Whisper languages |
 | **History** | Last 50 dictations in the UI, with copy buttons |
+
+### 🧠 Choosing a model
+
+| Model id | Languages | Speed | Use it when |
+|---|---|---|---|
+| `parakeet-tdt-0.6b-v3` (default) | 25 European languages, auto-detect | very fast on CPU | Best speed/accuracy for most users |
+| `parakeet-tdt-0.6b-v2` | English | very fast on CPU | Best English accuracy |
+| `large-v3-turbo` | 99 languages | fast (GPU recommended) | Non-European languages (ja, ko, zh, hi, …) |
+| `distil-large-v3.5` | English | fast | Lightweight English via Whisper |
+| `large-v3`, `medium`, `small`, `base`, `tiny` | 99 languages | slow → very fast | Legacy Whisper sizes |
+
+Parakeet only covers European languages (bg hr cs da nl en et fi fr de el hu it lv lt mt pl pt ro sk sl es sv ru uk). Selecting another language (e.g. `ja`) with a Parakeet model shows an error asking you to switch to `large-v3-turbo`. Models: [Parakeet v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), [Parakeet v2](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2), [large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo), [distil-large-v3.5](https://huggingface.co/distil-whisper/distil-large-v3.5).
 
 ## 🖼️ States at a glance
 
@@ -50,7 +63,7 @@
 ### Option A — Windows executable (recommended)
 
 1. Grab **`whisperfree.exe`** from the [latest release](https://github.com/jasperan/whisperfree/releases) (or the *Build Windows Executable* [Actions artifact](https://github.com/jasperan/whisperfree/actions)).
-2. Run it. The first dictation downloads the Whisper model (~460 MB for `small`) and caches it locally.
+2. Run it. The first dictation downloads the default Parakeet TDT v3 model (~640 MB, int8) and caches it locally.
 3. Hold **Right Ctrl**, speak, release. Done.
 
 ### Option B — Run from source (Windows / Linux / macOS)
@@ -87,8 +100,8 @@ or let CI do it — push a tag (`git tag v0.1.0 && git push origin v0.1.0`) and 
 
 | Layer | Choice |
 |---|---|
-| Transcription | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (CTranslate2, on-device) |
-| Voice-activity detection | Silero VAD bundled with faster-whisper (toggle-mode auto-stop) |
+| Transcription | [onnx-asr](https://github.com/istupakov/onnx-asr) + ONNX Runtime for Parakeet ([v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), [v2](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2)); [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (CTranslate2) for Whisper ([large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo), [distil-large-v3.5](https://huggingface.co/distil-whisper/distil-large-v3.5)) — all on-device |
+| Voice-activity detection | Silero VAD (toggle-mode auto-stop; segments long audio for Parakeet) |
 | Audio capture | sounddevice / PortAudio, 16 kHz mono float32 |
 | UI | [customtkinter](https://github.com/TomSchimansky/CustomTkinter) dark theme (`#16161A` + `#7C5CFF`) |
 | Hotkeys & input injection | pynput |
@@ -97,8 +110,8 @@ or let CI do it — push a tag (`git tag v0.1.0 && git push origin v0.1.0`) and 
 
 ## 🧪 Quality
 
-- **45 unit tests** — punctuation, formatting, commands, config, VAD, UI meter, app pipeline
-- End-to-end transcription verified on real audio (piper-TTS fixtures) with `tiny`/`base`/`small` models
+- **59 unit tests** — punctuation, formatting, commands, config, model/language validation, VAD, UI meter, app pipeline
+- End-to-end transcription verified on real audio (piper-TTS fixtures) with Parakeet v3/v2, `large-v3-turbo`, `distil-large-v3.5` and `tiny`/`base`/`small`
 - CUDA detection with automatic CPU fallback when the GPU runtime is broken
 - CI builds and smoke-tests the Windows exe on every tag
 
